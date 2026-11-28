@@ -240,7 +240,7 @@ class GUI:
     """
 
     def on_entity_bought(self, event, entity_name: str) -> None:
-        if self.entities_frame[entity_name]["is_buyable"]:
+        if self.cats.is_entity_buyable(entity_name):
             self.cats.add_entity(entity_name)
 
     def init_upgrade_column(self) -> None:
