@@ -45,7 +45,7 @@ Report Generation: Live report (statistic page), graphical report and report exp
    py main.py
    ```
 
-Your progress is saved in `data/save.json`, and exported reports are written to `report.pdf` in the project root.
+Your progress is saved in `data/save.json`. Reports are exported as PDF files to the location you choose when you click **Export** in the Statistics tab.
 
 ## Note and info
 

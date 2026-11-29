@@ -1,5 +1,6 @@
 data/save.json
 report.pdf
+purrfect_idle_report_*.pdf
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

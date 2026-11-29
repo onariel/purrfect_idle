@@ -5,31 +5,30 @@ from Json_MGMT import JsonMGMT
 from minigames.minigames import Minigames
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from Style import COLORS, new_window
+from Style import COLORS, CHART_COLORS, new_window
 from convert.convert import Convert
 import datetime as dt
 
 SOURCE_LABELS = {"click": "Clicks", "idle": "Idle", "nyancat": "Nyan Cat", "minigames": "Minigames"}
-SOURCE_COLORS = ["#5c6bc0", "#26a69a", "#ec407a", "#ffa726"]
 
 
 def draw_minigame_pie(axes, stats: dict, has_tie: bool) -> None:
     """Draw the win/(tie)/lose pie and its legend on the given axes (shared with Report)"""
     values = [stats["win"]]
-    colors = ["#4caf50"]
+    colors = [CHART_COLORS["win"]]
     names = ["Wins"]
     if has_tie:
         values.append(stats["tie"])
-        colors.append("#9e9e9e")
+        colors.append(CHART_COLORS["tie"])
         names.append("Ties")
     values.append(stats["lose"])
-    colors.append("#e53935")
+    colors.append(CHART_COLORS["lose"])
     names.append("Loses")
 
-    pie = axes.pie(values, colors=colors)
+    pie = axes.pie(values, colors=colors, wedgeprops=dict(edgecolor=COLORS["card"], linewidth=2))
 
     labels = [f"{value}" if value else "" for value in values]
-    axes.pie_label(pie, labels, textprops=dict(color="w", size=10, weight="bold"))
+    axes.pie_label(pie, labels, textprops=dict(color=COLORS["text"], size=10, weight="bold"))
 
     # Legend attached to the axes (not the figure) so each pie keeps its own legend
     axes.legend(pie.wedges, names,
@@ -38,8 +37,7 @@ def draw_minigame_pie(axes, stats: dict, has_tie: bool) -> None:
                 ncol=len(names),
                 fontsize=8,
                 handlelength=1,
-                columnspacing=0.8,
-                frameon=False)
+                columnspacing=0.8)
 
 
 def load_all_time_cats(save: JsonMGMT) -> tuple[list, list]:
@@ -54,7 +52,7 @@ def load_all_time_cats(save: JsonMGMT) -> tuple[list, list]:
 
 def draw_all_time_cats(axes, timestamps: list, cats: list) -> None:
     """Draw the All-time cats line on the given axes (shared with Report)"""
-    axes.plot(timestamps, cats, color="#5c6bc0", linewidth=2)
+    axes.plot(timestamps, cats, color=CHART_COLORS["primary"], linewidth=2)
     axes.set_yscale("log")  # idle numbers grow exponentially
     axes.set_ylabel("Cats")
     axes.grid(True, color=COLORS['line'])
@@ -72,7 +70,7 @@ def draw_cats_sources(axes, sources: dict) -> None:
     shares = [value / total * 100 for value in values]
 
     # Horizontal bars instead of a pie: idle usually dwarfs the rest, small slices would be invisible
-    bars = axes.barh(names, shares, color=SOURCE_COLORS[:len(names)])
+    bars = axes.barh(names, shares, color=CHART_COLORS["sources"][:len(names)])
     axes.invert_yaxis()  # first source on top
     # Extra room on the right so the label of a bar close to 100% stays visible
     axes.set_xlim(0, 135)

@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import ttk
+import matplotlib as mpl
+from matplotlib import font_manager
 
 # White and off-white everywhere, with a very light lilac as the only accent
 COLORS: dict = {
@@ -12,6 +14,15 @@ COLORS: dict = {
     'not_buyable_text_bg': '#ff9b9b', 'not_buyable_card_bg': '#ff9b9b',
     'not_buyable_upgrade_bg': '#e5e5e5',
 }
+
+# Chart marks need stronger colors than the pale UI lilac: indigo is the lilac family, the rest stay soft
+CHART_COLORS: dict = {
+    'primary': '#5c6bc0',
+    'sources': ['#5c6bc0', '#26a69a', '#ec407a', '#ffa726'],
+    'win': '#81c784', 'tie': '#bdbdbd', 'lose': '#e57373',
+}
+
+UI_FONTS: list = ['Segoe UI', 'SF Pro Text', 'Helvetica Neue', 'Cantarell', 'Noto Sans', 'Ubuntu', 'DejaVu Sans']
 
 # Filled in by setup_style(), once the root window exists
 FONTS: dict = {}
@@ -28,16 +39,15 @@ def pick_font(root: tk.Tk, names: list, size: int, weight: str = 'normal') -> tu
 
 def setup_style(root: tk.Tk) -> None:
     """Colors and fonts for every ttk widget of the app"""
-    ui_font = ['Segoe UI', 'SF Pro Text', 'Helvetica Neue', 'Cantarell', 'Noto Sans', 'Ubuntu', 'DejaVu Sans']
     # update() instead of reassigning, so modules that imported FONTS see the values
     FONTS.update({
-        'title': pick_font(root, ui_font, 18, 'bold'),
-        'heading': pick_font(root, ui_font, 13, 'bold'),
-        'normal': pick_font(root, ui_font, 11),
-        'bold': pick_font(root, ui_font, 11, 'bold'),
-        'big_number': pick_font(root, ui_font, 22, 'bold'),
-        'small': pick_font(root, ui_font, 9),
-        'board': pick_font(root, ui_font, 32, 'bold'),
+        'title': pick_font(root, UI_FONTS, 18, 'bold'),
+        'heading': pick_font(root, UI_FONTS, 13, 'bold'),
+        'normal': pick_font(root, UI_FONTS, 11),
+        'bold': pick_font(root, UI_FONTS, 11, 'bold'),
+        'big_number': pick_font(root, UI_FONTS, 22, 'bold'),
+        'small': pick_font(root, UI_FONTS, 9),
+        'board': pick_font(root, UI_FONTS, 32, 'bold'),
     })
 
     style = ttk.Style(root)
@@ -118,6 +128,37 @@ def setup_style(root: tk.Tk) -> None:
 
     style.configure('TSeparator', background=COLORS['line'])
     root.configure(background=COLORS['bg'])
+
+    apply_chart_style()
+
+
+def apply_chart_style() -> None:
+    """Matplotlib defaults matching the app, used by the Graphs window and the PDF report"""
+    # Only keep the fonts matplotlib can find, so it doesn't log a warning for each missing one
+    available = {font.name for font in font_manager.fontManager.ttflist}
+    fonts = [name for name in UI_FONTS if name in available] or ['DejaVu Sans']
+
+    mpl.rcParams.update({
+        'font.family': 'sans-serif',
+        'font.sans-serif': fonts,
+        'text.color': COLORS['text'],
+        'figure.facecolor': COLORS['card'],
+        'savefig.facecolor': COLORS['card'],
+        'axes.facecolor': COLORS['card'],
+        'axes.edgecolor': COLORS['border'],
+        'axes.labelcolor': COLORS['text'],
+        'axes.titlecolor': COLORS['text'],
+        'axes.titleweight': 'bold',
+        'axes.spines.top': False,
+        'axes.spines.right': False,
+        'axes.prop_cycle': mpl.cycler(color=CHART_COLORS['sources']),
+        'grid.color': COLORS['line'],
+        'xtick.color': COLORS['muted'],
+        'ytick.color': COLORS['muted'],
+        'xtick.labelcolor': COLORS['text'],
+        'ytick.labelcolor': COLORS['text'],
+        'legend.frameon': False,
+    })
 
 
 def new_window(parent: tk.Tk, title: str) -> tk.Toplevel:

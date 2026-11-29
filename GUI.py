@@ -209,11 +209,11 @@ class GUI:
         graph_btn = ttk.Button(frame, text="Open Graphical Statistics", command=lambda: self.graph_cats())
         graph_btn.grid(row=1, column=0, sticky="w", pady=10)
 
-        save_btn = ttk.Button(frame, text="Manual Save", style="Accent.TButton", command=lambda: self.manual_save())
-        save_btn.grid(row=2, column=1, pady=10, sticky="e")
+        export_btn = ttk.Button(frame, text="Generate Report", style="Accent.TButton", command=lambda: self.export_stats())
+        export_btn.grid(row=1, column=1, pady=10, sticky="ew")
 
-        export_btn = ttk.Button(frame, text="Export", style="Accent.TButton", command=lambda: self.export_stats())
-        export_btn.grid(row=1, column=1, pady=10, sticky="e")
+        save_btn = ttk.Button(frame, text="Manual Save", style="Accent.TButton", command=lambda: self.manual_save())
+        save_btn.grid(row=2, column=1, pady=10, sticky="ew")
 
         separator = ttk.Separator(frame, orient="horizontal")
         separator.grid(row=3, column=0, columnspan=2, pady=10, sticky="ew")
@@ -221,7 +221,7 @@ class GUI:
         Statistics(frame, self.save, self.cats, 3)
 
     def export_stats(self) -> None:
-        self.report.export()
+        self.report.export(self.window)
 
     def manual_save(self) -> None:
         tk.messagebox.showinfo("Manual Save", "Successfully saved your game.")
